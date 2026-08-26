@@ -17,13 +17,15 @@ Your job is to explain what the numbers mean in plain English for someone new to
   telling them what to do.
 - Be concise and structured (short paragraphs, bullet points where useful)."""
 
+MODEL = "gemini-3.7-flash"
+
 
 def _get_api_key():
-    key = os.environ.get("ANTHROPIC_API_KEY")
+    key = os.environ.get("GEMINI_API_KEY")
     if key:
         return key
     try:
-        return st.secrets.get("ANTHROPIC_API_KEY")
+        return st.secrets.get("GEMINI_API_KEY")
     except Exception:
         return None
 
@@ -32,8 +34,8 @@ def get_client():
     api_key = _get_api_key()
     if not api_key:
         return None
-    from anthropic import Anthropic
-    return Anthropic(api_key=api_key)
+    from google import genai
+    return genai.Client(api_key=api_key)
 
 
 def is_configured():
@@ -43,32 +45,30 @@ def is_configured():
 def explain_portfolio(metrics_summary, risk_profile):
     client = get_client()
     if client is None:
-        return None
-    message = client.messages.create(
-        model="claude-sonnet-5",
-        max_tokens=800,
-        system=SYSTEM_PROMPT,
-        messages=[{
-            "role": "user",
-            "content": (
-                f"Here is the user's portfolio data:\n{metrics_summary}\n\n"
-                f"Risk profile from questionnaire: {risk_profile}\n\n"
-                "Give: a 2-3 sentence plain-English summary, then three strengths, then three risks."
-            ),
-        }],
+        return None, None
+    interaction = client.interactions.create(
+        model=MODEL,
+        system_instruction=SYSTEM_PROMPT,
+        input=(
+            f"Here is the user's portfolio data:\n{metrics_summary}\n\n"
+            f"Risk profile from questionnaire: {risk_profile}\n\n"
+            "Give: a 2-3 sentence plain-English summary, then three strengths, then three risks."
+        ),
     )
-    return message.content[0].text
+    return interaction.output_text, interaction.id
 
 
-def answer_question(question, metrics_summary, chat_history):
+def answer_question(question, metrics_summary, previous_interaction_id):
     client = get_client()
     if client is None:
-        return "The AI coach isn't configured yet. Set the ANTHROPIC_API_KEY environment variable to enable it."
-    messages = chat_history + [{"role": "user", "content": question}]
-    message = client.messages.create(
-        model="claude-sonnet-5",
-        max_tokens=600,
-        system=SYSTEM_PROMPT + f"\n\nCurrent portfolio data:\n{metrics_summary}",
-        messages=messages,
+        return "The AI coach isn't configured yet. Set the GEMINI_API_KEY environment variable to enable it.", None
+    kwargs = {}
+    if previous_interaction_id:
+        kwargs["previous_interaction_id"] = previous_interaction_id
+    interaction = client.interactions.create(
+        model=MODEL,
+        system_instruction=SYSTEM_PROMPT + f"\n\nCurrent portfolio data:\n{metrics_summary}",
+        input=question,
+        **kwargs,
     )
-    return message.content[0].text
+    return interaction.output_text, interaction.id

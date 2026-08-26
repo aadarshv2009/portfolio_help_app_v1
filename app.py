@@ -188,6 +188,7 @@ if not st.session_state.analyzed:
                 st.session_state.result = result
                 st.session_state.chat_history = []
                 st.session_state.ai_summary = None
+                st.session_state.last_interaction_id = None
                 st.rerun()
 
 else:
@@ -254,14 +255,16 @@ else:
         st.subheader("AI Portfolio Coach")
         if not ai_coach.is_configured():
             st.warning(
-                "The AI coach isn't configured yet. Set the ANTHROPIC_API_KEY environment variable "
+                "The AI coach isn't configured yet. Set the GEMINI_API_KEY environment variable "
                 "(or add it to .streamlit/secrets.toml) to enable AI explanations and Q&A."
             )
         else:
             summary_text = metrics_summary_text(weights, metrics, flags, risk_profile)
             if st.button("Generate AI Summary"):
                 with st.spinner("Analyzing your portfolio..."):
-                    st.session_state.ai_summary = ai_coach.explain_portfolio(summary_text, risk_profile)
+                    summary, interaction_id = ai_coach.explain_portfolio(summary_text, risk_profile)
+                    st.session_state.ai_summary = summary
+                    st.session_state.last_interaction_id = interaction_id
             if st.session_state.get("ai_summary"):
                 st.markdown(st.session_state.ai_summary)
 
@@ -274,7 +277,10 @@ else:
             if question:
                 st.session_state.chat_history.append({"role": "user", "content": question})
                 with st.spinner("Thinking..."):
-                    answer = ai_coach.answer_question(question, summary_text, st.session_state.chat_history[:-1])
+                    answer, interaction_id = ai_coach.answer_question(
+                        question, summary_text, st.session_state.get("last_interaction_id")
+                    )
+                    st.session_state.last_interaction_id = interaction_id
                 st.session_state.chat_history.append({"role": "assistant", "content": answer})
                 st.rerun()
 
