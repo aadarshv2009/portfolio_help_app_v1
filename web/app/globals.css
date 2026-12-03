@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+/* Dark is the default theme; [data-theme="light"] opts into light. */
+:root {
+  color-scheme: dark;
+
+  --bg-canvas: #0a0b0d;
+  --bg-surface: #111317;
+  --bg-surface-raised: #17191e;
+  --bg-hover: rgba(255, 255, 255, 0.04);
+
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  --text-primary: #f5f6f7;
+  --text-secondary: #9a9ea6;
+  --text-muted: #686d76;
+
+  --accent: #5b8def;
+  --accent-hover: #74a0f2;
+  --accent-wash: rgba(91, 141, 239, 0.12);
+
+  --gain: #16c784;
+  --gain-wash: rgba(22, 199, 132, 0.12);
+  --loss: #e4544c;
+  --loss-wash: rgba(228, 84, 76, 0.12);
+
+  --warning: #e0a940;
+  --warning-wash: rgba(224, 169, 64, 0.12);
+
+  /* categorical series (reused for allocation bars, sector charts) */
+  --series-1: #5b8def;
+  --series-2: #e0a940;
+  --series-3: #16c784;
+  --series-4: #c77dde;
+  --series-5: #e4544c;
+  --series-6: #4fc0e8;
+  --series-7: #9a9ea6;
+  --series-8: #e08f5b;
+
+  --gridline: var(--border-hairline);
+  --baseline: var(--border-strong);
+
+  --radius-control: 6px;
+  --radius-panel: 8px;
+
+  --ease-fast: 150ms ease;
+  --ease-panel: 200ms ease;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-canvas: #f7f7f6;
+  --bg-surface: #ffffff;
+  --bg-surface-raised: #ffffff;
+  --bg-hover: rgba(11, 11, 11, 0.04);
+
+  --border-hairline: rgba(11, 11, 11, 0.09);
+  --border-strong: rgba(11, 11, 11, 0.16);
+
+  --text-primary: #16181c;
+  --text-secondary: #5b5f67;
+  --text-muted: #8a8e96;
+
+  --accent: #2f68d6;
+  --accent-hover: #2457b8;
+  --accent-wash: rgba(47, 104, 214, 0.08);
+
+  --gain: #0f9d66;
+  --gain-wash: rgba(15, 157, 102, 0.08);
+  --loss: #c9382f;
+  --loss-wash: rgba(201, 56, 47, 0.08);
+
+  --warning: #a66c13;
+  --warning-wash: rgba(166, 108, 19, 0.1);
+
+  --series-1: #2f68d6;
+  --series-2: #a66c13;
+  --series-3: #0f9d66;
+  --series-4: #9c4dbd;
+  --series-5: #c9382f;
+  --series-6: #1f8fb0;
+  --series-7: #6b6f76;
+  --series-8: #bf6a2e;
+}
+
+@theme inline {
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  border-color: var(--border-hairline);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--accent-wash);
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
