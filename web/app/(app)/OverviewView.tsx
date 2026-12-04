@@ -9,6 +9,7 @@ import MoversList from "../components/markets/MoversList";
 import SectorHeatmap from "../components/markets/SectorHeatmap";
 import WatchlistTable from "../components/watchlist/WatchlistTable";
 import NewsList from "../components/news/NewsList";
+import PriorityAlerts from "../components/news/PriorityAlerts";
 import GrowthChart from "../components/GrowthChart";
 import PriceChange from "../components/shell/PriceChange";
 import { formatUSD, timeAgo } from "@/lib/format";
@@ -146,6 +147,17 @@ export default function OverviewView() {
       ) : (
         <div className="h-48 animate-pulse rounded-lg" style={{ background: "var(--bg-surface)" }} />
       )}
+
+      <Panel
+        title="Portfolio alerts"
+        action={
+          <Link href="/news" className="text-xs font-medium" style={{ color: "var(--accent)" }}>
+            Archive →
+          </Link>
+        }
+      >
+        <PriorityAlerts />
+      </Panel>
 
       <div>
         <div className="mb-2 text-sm font-semibold">Major indices (ETF proxies)</div>

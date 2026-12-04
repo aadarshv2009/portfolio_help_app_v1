@@ -55,6 +55,14 @@ export default function PortfolioView() {
       }
       setResult(data);
       setMonthlyContribution(monthly);
+
+      // Sync holdings/sectors to the server so the background news engine can score
+      // relevance against them even when this tab isn't open. Fire-and-forget.
+      fetch("/api/news/context", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tickers: hs.map((h) => h.ticker), sectors: data.sectorMap ?? {} }),
+      }).catch(() => {});
     } catch {
       setError("Couldn't reach the server.");
     } finally {

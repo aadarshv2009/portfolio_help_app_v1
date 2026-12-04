@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getNews } from "@/lib/alpaca";
+import { getAggregatedNews } from "@/lib/news/aggregate";
 
 export async function GET(req: NextRequest) {
   const symbolsParam = req.nextUrl.searchParams.get("symbols") ?? "";
@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
     .filter(Boolean);
 
   try {
-    const news = await getNews(tickers, limit);
+    const news = await getAggregatedNews(tickers, limit);
     return NextResponse.json({ news, fetchedAt: new Date().toISOString() });
   } catch {
     return NextResponse.json({ error: "Couldn't fetch news." }, { status: 502 });
